@@ -113,7 +113,7 @@ void server__init() {
                         new_client -> fd = new_client_fd;
                         new_client -> num_msg_sent = 0;
                         new_client -> num_msg_rcv = 0;
-                        new_client -> logged_in_or_not = true;
+                        new_client -> is_logged_in = true;
                         new_client -> next_host = NULL;
                         new_client -> blocked = NULL;
                     }
@@ -213,7 +213,7 @@ void server__print_statistics() {
     struct host * temp = clients;
     int id = 1;
     while (temp != NULL) {
-        cse4589_print_and_log("%-5d%-35s%-8d%-8d%-8s\n", id, temp -> hostname, temp -> num_msg_sent, temp -> num_msg_rcv, temp -> logged_in_or_not ? "logged-in" : "logged-out");
+        cse4589_print_and_log("%-5d%-35s%-8d%-8d%-8s\n", id, temp -> hostname, temp -> num_msg_sent, temp -> num_msg_rcv, temp -> is_logged_in ? "logged-in" : "logged-out");
         id = id + 1;
         temp = temp -> next_host;
     }
@@ -258,12 +258,12 @@ void server__handle_login(char client_ip[], char client_port[], char client_host
         }
 
     } else {
-        requesting_client -> logged_in_or_not = true;
+        requesting_client -> is_logged_in = true;
     }
 
     temp = clients;
     while (temp != NULL) {
-        if (temp -> logged_in_or_not) {
+        if (temp -> is_logged_in) {
             char clientString[VARSIZE * 4];
             sprintf(clientString, "%s %s %s\n", temp -> ip_addr, temp -> port_num, temp -> hostname);
             strcat(client_return_msg, clientString);
@@ -296,7 +296,7 @@ void server__handle_refresh(int requesting_client_fd) {
     char clientListString[MAXMESSAGESIZE] = "REFRESHRESPONSE NOTFIRST\n";
     struct host * temp = clients;
     while (temp != NULL) {
-        if (temp -> logged_in_or_not) {
+        if (temp -> is_logged_in) {
             char clientString[VARSIZE * 4];
             sprintf(clientString, "%s %s %s\n", temp -> ip_addr, temp -> port_num, temp -> hostname);
             strcat(clientListString, clientString);
@@ -352,7 +352,7 @@ void server__handle_send(char client_ip[], char msg[], int requesting_client_fd)
         return;
     }
 
-    if (to_client -> logged_in_or_not) {
+    if (to_client -> is_logged_in) {
         to_client -> num_msg_rcv++;
         sprintf(receive, "RECEIVE %s %s\n", from_client -> ip_addr, msg);
         host__send_command(to_client -> fd, receive);
@@ -416,7 +416,7 @@ void server__handle_broadcast(char msg[], int requesting_client_fd) {
 
         char receive[VARSIZE * 4];
 
-        if (to_client -> logged_in_or_not) {
+        if (to_client -> is_logged_in) {
             to_client -> num_msg_rcv++;
             sprintf(receive, "RECEIVE %s %s\n", from_client -> ip_addr, msg);
             host__send_command(to_client -> fd, receive);
@@ -548,7 +548,7 @@ void server__handle_logout(int requesting_client_fd) {
     while (temp != NULL) {
         if (temp -> fd == requesting_client_fd) {
             host__send_command(requesting_client_fd, "SUCCESSLOGOUT\n");
-            temp -> logged_in_or_not = false;
+            temp -> is_logged_in = false;
             break;
         }
         temp = temp -> next_host;

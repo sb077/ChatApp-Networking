@@ -82,7 +82,7 @@ int client__register_listener() {
 
 void client__execute_command(char command[]) {
     if (strstr(command, "LIST") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             host__print_list_of_clients();
         } else {
             cse4589_print_and_log("[LIST:ERROR]\n");
@@ -95,7 +95,7 @@ void client__execute_command(char command[]) {
         cse4589_print_and_log("[LOGIN:ERROR]\n");
         cse4589_print_and_log("[LOGIN:END]\n");
     } else if (strstr(command, "SUCCESSLOGOUT") != NULL) {
-        localhost -> logged_in_or_not = false;
+        localhost -> is_logged_in = false;
         cse4589_print_and_log("[LOGOUT:SUCCESS]\n");
         cse4589_print_and_log("[LOGOUT:END]\n");
     } else if (strstr(command, "ERRORLOGOUT") != NULL) {
@@ -142,14 +142,14 @@ void client__execute_command(char command[]) {
     } else if (strstr(command, "REFRESHRESPONSE") != NULL) {
         client__refresh_client_list(command);
     } else if (strstr(command, "REFRESH") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             host__send_command(server -> fd, "REFRESH\n");
         } else {
             cse4589_print_and_log("[REFRESH:ERROR]\n");
             cse4589_print_and_log("[REFRESH:END]\n");
         }
     } else if (strstr(command, "SENDFILE") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             char peer_ip[VARSIZE], file_name[VARSIZE];
             sscanf(command, "SENDFILE %s %s\n", peer_ip, file_name);
         } else {
@@ -157,7 +157,7 @@ void client__execute_command(char command[]) {
             cse4589_print_and_log("[SENDFILE:END]\n");
         }
     } else if (strstr(command, "SEND") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             client__send(command);
         } else {
             cse4589_print_and_log("[SEND:ERROR]\n");
@@ -184,28 +184,28 @@ void client__execute_command(char command[]) {
         message[msgi - 1] = '\0'; 
         client__handle_receive(client_ip, message);
     } else if (strstr(command, "BROADCAST") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             host__send_command(server -> fd, command);
         } else {
             cse4589_print_and_log("[BROADCAST:ERROR]\n");
             cse4589_print_and_log("[BROADCAST:END]\n");
         }
     } else if (strstr(command, "UNBLOCK") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             client__block_or_unblock(command, false);
         } else {
             cse4589_print_and_log("[UNBLOCK:ERROR]\n");
             cse4589_print_and_log("[UNBLOCK:END]\n");
         }
     } else if (strstr(command, "BLOCK") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             client__block_or_unblock(command, true);
         } else {
             cse4589_print_and_log("[BLOCK:ERROR]\n");
             cse4589_print_and_log("[BLOCK:END]\n");
         }
     } else if (strstr(command, "LOGOUT") != NULL) {
-        if (localhost -> logged_in_or_not) {
+        if (localhost -> is_logged_in) {
             host__send_command(server -> fd, command);
         } else {
             cse4589_print_and_log("[LOGOUT:ERROR]\n");
@@ -319,7 +319,7 @@ void client__login(char server_ip[], char server_port[]) {
     }
 
 
-    localhost -> logged_in_or_not = true;
+    localhost -> is_logged_in = true;
 
     char msg[VARSIZE * 4];
     sprintf(msg, "LOGIN %s %s %s\n", localhost -> ip_addr, localhost -> port_num, localhost -> hostname);
@@ -343,7 +343,7 @@ void client__login(char server_ip[], char server_port[]) {
     socklen_t addrlen = sizeof new_peer_addr;
 
     
-    while (localhost -> logged_in_or_not) {
+    while (localhost -> is_logged_in) {
         read_fds = master;
         if (select(fdmax + 1, & read_fds, NULL, NULL, NULL) == -1) {
             exit(EXIT_FAILURE);
@@ -431,7 +431,7 @@ void client__refresh_client_list(char clientListString[]) {
             memcpy(new_client -> port_num, client_port, sizeof(new_client -> port_num));
             memcpy(new_client -> ip_addr, client_ip, sizeof(new_client -> ip_addr));
             memcpy(new_client -> hostname, client_hostname, sizeof(new_client -> hostname));
-            new_client -> logged_in_or_not = true;
+            new_client -> is_logged_in = true;
             clients -> next_host = new_client;
             clients = clients -> next_host;
         }

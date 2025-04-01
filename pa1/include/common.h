@@ -24,7 +24,7 @@ struct host {
     int fd;
     struct host *blocked;
     struct host *next_host;
-    bool logged_in_or_not;
+    bool is_logged_in;
     bool is_server;
     struct message *buffer_messages;
 };
