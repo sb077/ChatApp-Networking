@@ -35,29 +35,6 @@
 #include <stdbool.h>
 #include <sys/select.h>
 
-
-#include <stdio.h>
-
-#include <stdlib.h>
-
-#include <string.h>
-
-#include <unistd.h>
-
-#include <sys/types.h>
-
-#include <sys/socket.h>
-
-#include <sys/stat.h>
-
-#include <netinet/in.h>
-
-#include <arpa/inet.h>
-
-#include <netdb.h>
-
-#include <stdbool.h>
-
 #include "../include/global.h"
 
 #include "../include/logger.h"
@@ -66,7 +43,7 @@
 #include "./server.h"
 #include "./client.h"
 
-// Initialize Global Variables
+
 struct host *new_client = NULL;
 struct host *clients = NULL;
 struct host *localhost = NULL;
@@ -74,7 +51,6 @@ struct host *server = NULL;
 int yes = 1;
 
 
-/***  HOST INITIALISATION ***/
 void host__init(bool is_server, char * port) {
     localhost = malloc(sizeof(struct host));
     memcpy(localhost -> port_num, port, sizeof(localhost -> port_num));
